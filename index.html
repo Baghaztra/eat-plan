@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Meal Planner Hemat (PoC)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #f5f7f4; color: #222; }
+  header { background: #2f7d4f; color: #fff; padding: 16px 20px; }
+  main { max-width: 960px; margin: 0 auto; padding: 20px; }
+  fieldset { background: #fff; border: 1px solid #dde3dc; border-radius: 10px; padding: 14px 16px; margin: 0 0 16px; }
+  legend { font-weight: 600; padding: 0 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 12px; }
+  .grid label { font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
+  input[type=number], input[type=text] { padding: 8px; border: 1px solid #ccc; border-radius: 6px; width: 100%; font-size: 15px; }
+  button { background: #2f7d4f; color: #fff; border: 0; padding: 12px 20px; border-radius: 8px; font-size: 16px; cursor: pointer; width: 100%; }
+  .card { background: #fff; border: 1px solid #dde3dc; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid #eee; text-align: left; vertical-align: top; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .stat { background: #f0f7f2; border-radius: 8px; padding: 10px; }
+  .stat b { display: block; font-size: 20px; margin-top: 4px; }
+  .warn { background: #fff4e5; border: 1px solid #f0b060; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+  .err { background: #fde8e8; border: 1px solid #e08080; padding: 10px; border-radius: 8px; font-size: 14px; }
+  .good { color: #2f7d4f; font-weight: 700; }
+  .bad { color: #c0392b; font-weight: 700; }
+  small.hint { color: #666; }
+  h3 { margin: 4px 0 10px; }
+</style>
+</head>
+<body>
+<header><h1 style="margin:0;font-size:20px">🥗 Meal Planner Hemat (PoC)</h1></header>
+
+<main>
+<form id="form">
+  <fieldset>
+    <legend>1. Tempat belanja</legend>
+    <div id="stores" class="grid"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. Alat masak yang dimiliki</legend>
+    <div id="tools" class="grid"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>3. Bahan yang sudah ada di rumah (dianggap sudah dibeli, biaya 0)</legend>
+    <div id="pantry" class="grid"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>4. Target & kebutuhan</legend>
+    <div class="row">
+      <div class="field">Kalori min / hari / orang<input type="number" id="kmin" value="1800" /></div>
+      <div class="field">Kalori max / hari / orang<input type="number" id="kmax" value="2200" /></div>
+      <div class="field">Jumlah orang<input type="number" id="people" value="2" min="1" /></div>
+      <div class="field">Durasi (hari, 1–14)<input type="number" id="days" value="7" min="1" max="14" /></div>
+      <div class="field">Budget total (Rp)<input type="number" id="budget" value="500000" min="1" /></div>
+    </div>
+    <small class="hint">Default 1800–2200 kkal adalah rekomendasi umum untuk dewasa. Sesuaikan dengan kebutuhan.</small>
+  </fieldset>
+
+  <fieldset>
+    <legend>5. Pantangan alergi</legend>
+    <div id="allergy" class="grid"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>6. Preferensi</legend>
+    <div class="row">
+      <div class="field">Suka (pisahkan koma)<input type="text" id="likes" placeholder="contoh: tomat, roti, telur" /></div>
+      <div class="field">Tidak suka (pisahkan koma)<input type="text" id="dislikes" placeholder="contoh: bayam, kol" /></div>
+    </div>
+  </fieldset>
+
+  <div id="msg"></div>
+  <button type="submit">Buat Plan</button>
+</form>
+
+<div id="result" style="margin-top:20px"></div>
+</main>
+
+<script>
+/* =========================================================
+   DATA (harga & kalori PERKIRAAN, ganti dengan data asli)
+   ========================================================= */
+
+// Multiplier harga per tempat & apakah menjual bahan segar
+const STORES = {
+  pasar:       { label: 'Pasar tradisional', mult: 0.90, fresh: true  },
+  warung:      { label: 'Warung sayur/sembako', mult: 1.00, fresh: true  },
+  minimarket:  { label: 'Minimarket lokal', mult: 1.10, fresh: false },
+  indomaret:   { label: 'Indomaret', mult: 1.08, fresh: true  },
+  alfamart:    { label: 'Alfamart', mult: 1.08, fresh: true  },
+  supermarket: { label: 'Supermarket', mult: 1.20, fresh: true  },
+};
+
+const TOOLS = {
+  kompor: 'Kompor',
+  wajan: 'Wajan / penggorengan',
+  panci: 'Panci',
+};
+
+const ALLERGENS = [
+  ['telur', 'Telur'], ['susu', 'Susu'], ['kacang', 'Kacang'],
+  ['gluten', 'Gluten / terigu'], ['kedelai', 'Kedelai (tahu/tempe)'],
+];
+
+// key: [label, satuan, harga per satuan (Rp), kkal per satuan, segar?, alergen[]]
+const ING = {
+  beras:    ['Beras', 'g', 14, 3.6, false, []],
+  telur:    ['Telur', 'butir', 2500, 72, true, ['telur']],
+  tempe:    ['Tempe', 'g', 12, 1.9, true, ['kedelai']],
+  tahu:     ['Tahu', 'g', 8, 0.8, true, ['kedelai']],
+  ayam:     ['Ayam', 'g', 40, 2.0, true, []],
+  lele:     ['Ikan lele', 'g', 25, 1.0, true, []],
+  mie:      ['Mie instan', 'bungkus', 3500, 380, false, ['gluten']],
+  roti:     ['Roti tawar', 'lembar', 1500, 75, false, ['gluten']],
+  susu:     ['Susu UHT', 'ml', 18, 0.65, false, ['susu']],
+  skm:      ['Susu kental manis', 'g', 25, 3.2, false, ['susu']],
+  kentang:  ['Kentang', 'g', 25, 0.77, true, []],
+  wortel:   ['Wortel', 'g', 15, 0.41, true, []],
+  kol:      ['Kol', 'g', 10, 0.25, true, []],
+  bayam:    ['Bayam', 'g', 30, 0.23, true, []],
+  kangkung: ['Kangkung', 'g', 12, 0.19, true, []],
+  tomat:    ['Tomat', 'g', 15, 0.18, true, []],
+  bamer:    ['Bawang merah', 'g', 40, 0.4, true, []],
+  bputih:   ['Bawang putih', 'g', 35, 1.5, true, []],
+  cabai:    ['Cabai', 'g', 50, 0.4, true, []],
+  minyak:   ['Minyak goreng', 'ml', 18, 9, false, []],
+  kecap:    ['Kecap manis', 'ml', 12, 2.0, false, []],
+  garam:    ['Garam', 'g', 2, 0, false, []],
+  gula:     ['Gula pasir', 'g', 17, 3.9, false, []],
+  pisang:   ['Pisang', 'g', 8, 0.9, true, []],
+  kacang:   ['Kacang tanah', 'g', 60, 5.6, false, ['kacang']],
+};
+
+// Resep per 1 porsi (1 orang). Jumlah dalam satuan ING.
+const RECIPES = [
+  { name: 'Nasi goreng telur', tools: ['kompor','wajan'], meals: ['sarapan','malam'],
+    ing: { beras:100, telur:1, bamer:10, bputih:5, kecap:10, minyak:10, garam:1 } },
+  { name: 'Telur dadar sayur wortel', tools: ['kompor','wajan'], meals: ['sarapan','siang','malam'],
+    ing: { beras:100, telur:2, wortel:30, bamer:5, minyak:8, garam:1 } },
+  { name: 'Tumis kangkung tempe', tools: ['kompor','wajan'], meals: ['siang','malam'],
+    ing: { beras:100, kangkung:100, tempe:80, bputih:5, bamer:5, cabai:10, minyak:8, garam:1 } },
+  { name: 'Sup ayam kentang', tools: ['kompor','panci'], meals: ['siang','malam'],
+    ing: { beras:100, ayam:100, kentang:100, wortel:30, bputih:5, bamer:5, minyak:5, garam:2 } },
+  { name: 'Ayam kecap', tools: ['kompor','wajan'], meals: ['siang','malam'],
+    ing: { beras:100, ayam:120, kecap:15, bputih:8, bamer:8, minyak:10, gula:5 } },
+  { name: 'Orek tempe tahu', tools: ['kompor','wajan'], meals: ['siang','malam'],
+    ing: { beras:100, tahu:80, tempe:80, cabai:5, bamer:8, bputih:4, kecap:10, minyak:10, gula:3 } },
+  { name: 'Lele goreng sambal tomat', tools: ['kompor','wajan'], meals: ['siang','malam'],
+    ing: { beras:100, lele:150, cabai:15, bamer:10, minyak:30, garam:2, tomat:30 } },
+  { name: 'Mie telur tomat', tools: ['kompor','panci'], meals: ['sarapan','malam'],
+    ing: { mie:1, telur:1, tomat:30, bputih:5, bamer:5, minyak:5 } },
+  { name: 'Roti telur', tools: ['kompor','wajan'], meals: ['sarapan'],
+    ing: { roti:2, telur:1, minyak:5, gula:5 } },
+  { name: 'Bubur susu pisang', tools: ['kompor','panci'], meals: ['sarapan'],
+    ing: { beras:40, susu:150, pisang:100, gula:10 } },
+  { name: 'Bayam tumis tahu', tools: ['kompor','wajan'], meals: ['siang','malam'],
+    ing: { beras:100, bayam:100, tahu:100, bputih:5, bamer:5, minyak:8, garam:1 } },
+  { name: 'Kentang balado telur', tools: ['kompor','wajan'], meals: ['siang','malam'],
+    ing: { beras:100, kentang:150, telur:2, cabai:10, bamer:8, minyak:15, kecap:10 } },
+  { name: 'Sup sayur kol tahu', tools: ['kompor','panci'], meals: ['siang','malam'],
+    ing: { beras:100, kol:100, wortel:40, tahu:60, bputih:5, bamer:5, garam:2 } },
+  { name: 'Telur rebus pisang', tools: ['kompor','panci'], meals: ['sarapan'],
+    ing: { telur:2, pisang:100, garam:1 } },
+  { name: 'Sayur bening bayam tahu', tools: ['kompor','panci'], meals: ['siang','malam'],
+    ing: { beras:100, bayam:80, tahu:60, bputih:4, bamer:4, garam:2 } },
+  { name: 'Tempe kacang bumbu', tools: ['kompor','wajan'], meals: ['siang','malam'],
+    ing: { beras:100, tempe:80, kacang:20, kecap:10, gula:5, cabai:5, bputih:4, minyak:10 } },
+  { name: 'Roti selai SKM (tanpa masak)', tools: [], meals: ['sarapan'],
+    ing: { roti:2, skm:20 } },
+];
+
+const SLOTS = [
+  ['sarapan', 'Sarapan', 0.25],
+  ['siang',   'Siang',   0.35],
+  ['malam',   'Malam',   0.40],
+];
+
+// Perkiraan biaya makan beli jadi per porsi (untuk hitung penghematan)
+const BASE_MEAL_BELI = 20000;
+
+/* =========================================================
+   HELPER
+   ========================================================= */
+const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+
+function bestStore(k, stores) {
+  let best = null;
+  for (const s of stores) {
+    if (ING[k][4] && !STORES[s].fresh) continue; // bahan segar tidak dijual di sini
+    if (!best || STORES[s].mult < best.mult) best = { store: s, mult: STORES[s].mult };
+  }
+  return best;
+}
+
+function matchAny(k, terms) {
+  const label = ING[k][0].toLowerCase();
+  return terms.some(t => label.includes(t) || k.includes(t));
+}
+
+function recipeKcal(r) {
+  return Object.entries(r.ing).reduce((a, [k, q]) => a + q * ING[k][3], 0);
+}
+
+function recipeCost(r, inp) {
+  let c = 0;
+  for (const [k, q] of Object.entries(r.ing)) {
+    if (inp.pantry.includes(k)) continue;
+    c += q * ING[k][2] * bestStore(k, inp.stores).mult;
+  }
+  return c;
+}
+
+function feasible(r, inp) {
+  if (!r.tools.every(t => inp.tools.includes(t))) return false;
+  for (const k of Object.keys(r.ing)) {
+    if (ING[k][5].some(a => inp.allergies.includes(a))) return false;
+    if (matchAny(k, inp.dislikes)) return false;
+    if (!inp.pantry.includes(k) && !bestStore(k, inp.stores)) return false;
+  }
+  return true;
+}
+
+function likeScore(r, inp) {
+  let s = inp.likes.some(t => r.name.toLowerCase().includes(t)) ? 1 : 0;
+  if (Object.keys(r.ing).some(k => matchAny(k, inp.likes))) s += 1;
+  return s;
+}
+
+function pantryScore(r, inp) {
+  return Object.keys(r.ing).filter(k => inp.pantry.includes(k)).length;
+}
+
+/* =========================================================
+   ALGORITMA PLANNER
+   ========================================================= */
+function makePlan(inp, costWeight) {
+  const pool = RECIPES.filter(r => feasible(r, inp)).map(r => ({
+    ...r, kcal: recipeKcal(r), cost: recipeCost(r, inp),
+  }));
+  if (!pool.length) {
+    return { error: 'Tidak ada resep yang cocok. Coba tambah alat masak, kurangi pantangan/tidak suka, atau tambah tempat belanja.' };
+  }
+
+  const target = (inp.kcalMin + inp.kcalMax) / 2;
+  const dayList = [];
+  const warnings = [];
+
+  for (let d = 0; d < inp.days; d++) {
+    const today = new Set();
+    const meals = {};
+    const recent = dayList.slice(-2);
+
+    for (const [slot, , share] of SLOTS) {
+      const st = target * share;
+      const cands = pool.filter(r => r.meals.includes(slot) && !today.has(r.name));
+      if (!cands.length) {
+        meals[slot] = null;
+        warnings.push(`Hari ${d + 1} (${slot}): tidak ada resep yang cocok.`);
+        continue;
+      }
+      let best = null, bestScore = -Infinity;
+      for (const r of cands) {
+        const usedRecently = recent.filter(p =>
+          Object.values(p.meals).some(m => m && m.name === r.name)).length;
+        const score =
+          -Math.abs(r.kcal - st) / st * 3 +
+          likeScore(r, inp) * 2 +
+          pantryScore(r, inp) * 0.5 -
+          costWeight * r.cost / 10000 -
+          usedRecently * 1.5 +
+          Math.random() * 0.3;
+        if (score > bestScore) { bestScore = score; best = r; }
+      }
+      meals[slot] = best;
+      today.add(best.name);
+    }
+
+    const kcal = Object.values(meals).reduce((a, m) => a + (m ? m.kcal : 0), 0);
+    const cost = Object.values(meals).reduce((a, m) => a + (m ? m.cost : 0), 0);
+    dayList.push({ meals, kcal, cost });
+
+    if (kcal < inp.kcalMin || kcal > inp.kcalMax) {
+      warnings.push(`Hari ${d + 1}: total ${Math.round(kcal)} kkal/orang di luar target (${inp.kcalMin}–${inp.kcalMax}).`);
+    }
+  }
+
+  // Daftar belanja: total kebutuhan semua porsi, bahan pantry dikecualikan
+  const need = {};
+  for (const day of dayList) {
+    for (const m of Object.values(day.meals)) {
+      if (!m) continue;
+      for (const [k, q] of Object.entries(m.ing)) {
+        need[k] = (need[k] || 0) + q * inp.people;
+      }
+    }
+  }
+  const shop = {};
+  let total = 0;
+  for (const [k, q] of Object.entries(need)) {
+    if (inp.pantry.includes(k)) continue;
+    const bs = bestStore(k, inp.stores);
+    const cost = Math.round(q * ING[k][2] * bs.mult / 100) * 100;
+    total += cost;
+    (shop[bs.store] ||= []).push({ k, q, cost });
+  }
+
+  return { days: dayList, shop, total, warnings };
+}
+
+// Jika biaya > budget, naikkan bobot biaya lalu buat ulang plan
+function planWithBudget(inp) {
+  let w = 1, plan;
+  for (let i = 0; i < 6; i++) {
+    plan = makePlan(inp, w);
+    if (plan.error || plan.total <= inp.budget) break;
+    w += 1.5;
+  }
+  if (!plan.error && plan.total > inp.budget) {
+    plan.warnings.push('Plan terbaik masih melebihi budget. Naikkan budget atau kurangi jumlah hari/orang.');
+  }
+  return plan;
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+function checkboxes(id, name, items, checked = []) {
+  document.getElementById(id).innerHTML = items.map(([v, l]) =>
+    `<label><input type="checkbox" name="${name}" value="${v}" ${checked.includes(v) ? 'checked' : ''}> ${l}</label>`
+  ).join('');
+}
+
+function getChecked(name) {
+  return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(e => e.value);
+}
+
+function parseTerms(s) {
+  return s.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+}
+
+function renderPlan(inp, plan) {
+  const out = document.getElementById('result');
+  if (plan.error) {
+    out.innerHTML = `<div class="err">${plan.error}</div>`;
+    return;
+  }
+
+  const days = plan.days.length;
+  const baseline = inp.people * days * 3 * BASE_MEAL_BELI;
+  const hemat = baseline - plan.total;
+  const pct = baseline ? Math.round(hemat / baseline * 100) : 0;
+  const sisa = inp.budget - plan.total;
+
+  const summary = `
+  <div class="card">
+    <h3>Ringkasan</h3>
+    <div class="stats">
+      <div class="stat">Estimasi belanja<b>${rp(plan.total)}</b></div>
+      <div class="stat">Budget<b>${rp(inp.budget)}</b></div>
+      <div class="stat">${sisa >= 0 ? 'Sisa budget' : 'Kelebihan'}<b class="${sisa >= 0 ? 'good' : 'bad'}">${rp(Math.abs(sisa))}</b></div>
+      <div class="stat">Estimasi hemat vs beli jadi<b class="good">${rp(Math.max(hemat, 0))} (${Math.max(pct, 0)}%)</b></div>
+    </div>
+    <small class="hint">Pembanding: beli jadi ${rp(BASE_MEAL_BELI)}/porsi × 3 porsi × ${inp.people} orang × ${days} hari = ${rp(baseline)}.</small>
+  </div>`;
+
+  const warnings = plan.warnings.length
+    ? `<div class="card">${plan.warnings.map(w => `<div class="warn">${w}</div>`).join('')}</div>` : '';
+
+  const dayRows = plan.days.map((d, i) => `
+    <tr>
+      <td><b>Hari ${i + 1}</b></td>
+      <td>${d.meals.sarapan ? d.meals.sarapan.name : '-'}</td>
+      <td>${d.meals.siang ? d.meals.siang.name : '-'}</td>
+      <td>${d.meals.malam ? d.meals.malam.name : '-'}</td>
+      <td>${Math.round(d.kcal)} kkal</td>
+      <td>${rp(d.cost * inp.people)}</td>
+    </tr>`).join('');
+
+  const planCard = `
+  <div class="card">
+    <h3>Rencana makan harian</h3>
+    <div style="overflow-x:auto"><table>
+      <tr><th>Hari</th><th>Sarapan</th><th>Siang</th><th>Malam</th><th>Kalori/orang</th><th>Est. biaya bahan</th></tr>
+      ${dayRows}
+    </table></div>
+    <small class="hint">Biaya per hari adalah estimasi bahan untuk porsi semua orang, sebelum dibagi ke daftar belanja.</small>
+  </div>`;
+
+  const storeCards = Object.entries(plan.shop).map(([s, items]) => `
+    <div class="card">
+      <h3>🛒 ${STORES[s].label}</h3>
+      <table>
+        <tr><th>Bahan</th><th>Jumlah</th><th>Est. harga</th></tr>
+        ${items.sort((a, b) => b.cost - a.cost).map(it => `
+          <tr><td>${ING[it.k][0]}</td>
+              <td>${Math.ceil(it.q).toLocaleString('id-ID')} ${ING[it.k][1]}</td>
+              <td>${rp(it.cost)}</td></tr>`).join('')}
+        <tr><th></th><th>Subtotal</th><th>${rp(items.reduce((a, b) => a + b.cost, 0))}</th></tr>
+      </table>
+    </div>`).join('');
+
+  const pantryUsed = inp.pantry.length
+    ? `<div class="card"><h3>Bahan dari stok rumah (tidak dihitung)</h3>
+        <small class="hint">${inp.pantry.map(k => ING[k][0]).join(', ')}. Pastikan stoknya cukup untuk durasi plan.</small></div>`
+    : '';
+
+  out.innerHTML = summary + warnings + planCard + storeCards + pantryUsed;
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+checkboxes('stores', 'stores',
+  Object.entries(STORES).map(([k, s]) => [k, s.label]),
+  ['pasar', 'warung', 'indomaret']);
+checkboxes('tools', 'tools',
+  Object.entries(TOOLS),
+  ['kompor', 'wajan', 'panci']);
+checkboxes('pantry', 'pantry',
+  Object.entries(ING).map(([k, v]) => [k, v[0]]),
+  ['beras', 'telur', 'minyak', 'garam', 'bamer', 'bputih', 'kecap', 'gula']);
+checkboxes('allergy', 'allergy', ALLERGENS, []);
+
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = document.getElementById('msg');
+  const num = id => Number(document.getElementById(id).value);
+
+  const inp = {
+    stores: getChecked('stores'),
+    tools: getChecked('tools'),
+    pantry: getChecked('pantry'),
+    allergies: getChecked('allergy'),
+    likes: parseTerms(document.getElementById('likes').value),
+    dislikes: parseTerms(document.getElementById('dislikes').value),
+    kcalMin: num('kmin'), kcalMax: num('kmax'),
+    people: num('people'), days: num('days'), budget: num('budget'),
+  };
+
+  const errors = [];
+  if (!inp.stores.length) errors.push('Pilih minimal satu tempat belanja.');
+  if (inp.people < 1) errors.push('Jumlah orang minimal 1.');
+  if (inp.days < 1 || inp.days > 14) errors.push('Durasi harus 1–14 hari.');
+  if (!(inp.kcalMin > 0 && inp.kcalMin <= inp.kcalMax)) errors.push('Range kalori tidak valid.');
+  if (!(inp.budget > 0)) errors.push('Budget harus lebih dari 0.');
+  if (errors.length) {
+    msg.innerHTML = errors.map(x => `<div class="err" style="margin-bottom:8px">${x}</div>`).join('');
+    return;
+  }
+  msg.innerHTML = '';
+
+  const plan = planWithBudget(inp);
+  renderPlan(inp, plan);
+  document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
