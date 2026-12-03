@@ -36,7 +36,8 @@ Dibangun dengan **Bun + React 19 + TypeScript**, tanpa dependensi tambahan sama 
 - **Input tap-tap**: preset durasi/orang/kalori/budget, chip suka-tidak suka, kartu checkbox besar, dan kotak cari untuk 42 bahan di dapur. Teks hanya tersedia sebagai pilihan tambahan bila daftar chip tidak mencukupi.
 - **Algoritma budget**: biaya dinilai terhadap laju harian (budget ÷ durasi ÷ orang) — budget longgar justru mendorong menu berkualitas, dan bila total melebihi budget plan dibuat ulang otomatis dengan bobot biaya yang lebih berat (maksimum 10 percobaan; bila semuanya masih lebih, percobaan yang paling mendekati budget yang dipakai).
 - **Jaminan kalori**: seleksi memantau kemajuan kalori sepanjang hari, dan hari yang bocor diperbaiki dengan kombinasi resep terbaik yang masih muat anggaran.
-- **Nasi wajib di siang & malam bila ada rice cooker**: dengan rice cooker, siang/malam selalu berisi nasi; tanpa rice cooker semua opsi nasi hilang dari menu **dan** daftar belanja, diisi resep bebas nasi (mie, roti, kentang-telur). Alat oven dan grill/bakar membuka resep khusus — ayam panggang, ikan bakar, sate, BBQ. Tab Jadwal menampilkan bahan/porsi tiap menu.
+- **Nasi wajib di siang & malam bila ada rice cooker**: dengan rice cooker, siang/malam selalu berisi nasi; tanpa rice cooker semua opsi nasi hilang dari menu **dan** daftar belanja, diisi resep bebas nasi (mie, roti, kentang-telur). Alat oven dan grill/bakar membuka resep khusus — ayam panggang, ikan bakar, sate, BBQ. Alat juicer membuka jus buah (jeruk, apel, pepaya, semangka, melon, nanas, jambu, anggur, alpukat) dan smoothie yoghurt sebagai sarapan. Tab Jadwal menampilkan bahan/porsi tiap menu.
+- **Aturan toko per bahan**: buah tidak dijual di warung sembako & minimarket lokal (hanya pasar, Indomaret, Alfamart, supermarket); yoghurt hanya di Indomaret, Alfamart, dan supermarket — smoothie otomatis baru muncul kalau budget longgar.
 - **Menu variatif**: resep yang paling lama tidak dipakai diprioritaskan, tidak ada lagi pola siklus 3 hari yang berulang.
 - **Peringatan otomatis**: resep tidak cocok, kalori di luar target, budget kelebihan.
 - **Daftar belanja per toko** dengan subtotal, plus catatan bahan dari stok rumah.
@@ -174,6 +175,8 @@ Cakupan saat ini (`src/planner.test.ts`):
 - Setiap hari memenuhi kalori minimum selama budget mencukupi (regresi: dulu sering kurang padahal budget masih ada).
 - Siang & malam selalu menyajikan nasi di semua kombinasi alat **saat rice cooker aktif**; tanpa rice cooker tidak ada nasi sama sekali dan semua slot tetap terisi.
 - Dengan alat oven / grill, siang & malam diisi resep oven / bakaran (ayam panggang, ikan bakar, sate, BBQ).
+- Dengan alat juicer, opsi jus buah & smoothie muncul sebagai sarapan.
+- Buah tidak pernah dibeli di warung/minimarket lokal, dan yoghurt tidak pernah muncul tanpa toko yang menjualnya (Indomaret/Alfamart/supermarket).
 - Menu 7 hari bervariasi — tidak berputar dalam siklus 3 hari.
 - Total belanja tidak melebihi budget pada skenario yang wajar.
 
@@ -183,7 +186,7 @@ Cakupan saat ini (`src/planner.test.ts`):
 
 Semua angka ada di `src/planner.ts`:
 
-- **Harga & kalori bahan** → objek `ING` (`price` per satuan `unit`, `kcal` per satuan, `fresh` = dijual segar?, `allergens`).
+- **Harga & kalori bahan** → objek `ING` (`price` per satuan `unit`, `kcal` per satuan, `fresh` = dijual segar?, `allergens`, opsional `only` = daftar kunci toko yang menjualnya, mis. buah & yoghurt).
 - **Kenaikan harga per toko** → `STORES[].mult` (1.0 = harga acuan) dan `fresh` (false = tidak jual bahan segar).
 - **Resep** → `RECIPES`, takaran per porsi per orang. `tools` = alat wajib, `meals` = slot waktu yang boleh diisi.
 - **Porsi kalori per waktu makan** → `SLOTS[].share` (0.25 + 0.35 + 0.40 = 1).

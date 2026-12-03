@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createPlan, DEFAULT_ANSWERS, validateStep, type Answers } from "./planner";
+import { createPlan, DEFAULT_ANSWERS, ING, validateStep, type Answers } from "./planner";
 
 const short: Answers = { ...DEFAULT_ANSWERS, days: 3, people: 2 };
 
@@ -132,6 +132,61 @@ describe("kualitas plan", () => {
       }
     }
     expect(ada).toBeGreaterThan(0);
+  });
+
+  test("juicer: opsi jus & smoothie muncul saat alat dicentang", () => {
+    const plan = createPlan({
+      ...DEFAULT_ANSWERS,
+      days: 14,
+      tools: ["kompor", "wajan", "panci", "ricecooker", "juicer"],
+      pantry: ["minyak", "garam"],
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    const jus = plan.days
+      .flatMap(d => [d.meals.sarapan, d.meals.siang, d.meals.malam])
+      .filter(m => m && m.tools.includes("juicer"));
+    expect(jus.length).toBeGreaterThan(0);
+  });
+
+  test("buah & yoghurt tidak pernah dibeli di warung/minimarket lokal", () => {
+    // Semua bahan ber-`only` tidak terjual di warung/minimarket → resepnya harus gugur
+    const terlarang = Object.keys(ING).filter(k => {
+      const only = ING[k]!.only;
+      return only && !only.some(s => s === "warung" || s === "minimarket");
+    });
+    const plan = createPlan({
+      ...DEFAULT_ANSWERS,
+      days: 7,
+      stores: ["warung", "minimarket"],
+      tools: ["kompor", "wajan", "panci", "ricecooker", "juicer"],
+      pantry: ["minyak", "garam"],
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    for (const d of plan.days)
+      for (const s of ["sarapan", "siang", "malam"] as const) {
+        const m = d.meals[s];
+        if (!m) continue;
+        for (const k of Object.keys(m.ing)) expect(terlarang).not.toContain(k);
+        expect(m.tools.includes("juicer")).toBe(false); // semua resep juicer butuh buah/yoghurt
+      }
+
+    // Yoghurt hanya di indomaret/alfamart/supermarket → tanpa toko itu tak ada smoothie
+    const p2 = createPlan({
+      ...DEFAULT_ANSWERS,
+      days: 7,
+      stores: ["pasar"],
+      tools: ["kompor", "wajan", "panci", "ricecooker", "juicer"],
+      pantry: ["minyak", "garam"],
+    });
+    expect(p2.ok).toBe(true);
+    if (!p2.ok) return;
+    for (const d of p2.days)
+      for (const s of ["sarapan", "siang", "malam"] as const) {
+        const m = d.meals[s];
+        if (m) expect("yoghurt" in m.ing).toBe(false);
+      }
   });
 
   test("menu bervariasi — tidak berputar dalam siklus 3 hari", () => {

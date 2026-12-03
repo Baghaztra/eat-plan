@@ -19,6 +19,8 @@ export type Ingredient = {
   kcal: number;
   fresh: boolean;
   allergens: string[];
+  /** Kunci toko yang menjual bahan ini; kosong = semua toko (boleh difilter `fresh`). */
+  only?: string[];
 };
 
 export type Recipe = {
@@ -95,6 +97,7 @@ export const TOOLS: Record<string, string> = {
   ricecooker: "Rice cooker",
   oven: "Oven",
   grill: "Bakaran / grill (BBQ)",
+  juicer: "Juicer / blender",
 };
 
 export const ALLERGENS: Record<string, string> = {
@@ -104,6 +107,9 @@ export const ALLERGENS: Record<string, string> = {
   gluten: "Gluten / terigu",
   kedelai: "Kedelai (tahu/tempe)",
 };
+
+/** Toko yang menjual buah — tidak di warung sembako & minimarket lokal. */
+const BUAH_STORES = ["pasar", "indomaret", "alfamart", "supermarket"];
 
 export const ING: Record<string, Ingredient> = {
   beras: { label: "Beras", unit: "g", price: 14, kcal: 3.6, fresh: false, allergens: [] },
@@ -129,7 +135,7 @@ export const ING: Record<string, Ingredient> = {
   kecap: { label: "Kecap manis", unit: "ml", price: 12, kcal: 2.0, fresh: false, allergens: [] },
   garam: { label: "Garam", unit: "g", price: 2, kcal: 0, fresh: false, allergens: [] },
   gula: { label: "Gula pasir", unit: "g", price: 17, kcal: 3.9, fresh: false, allergens: [] },
-  pisang: { label: "Pisang", unit: "g", price: 8, kcal: 0.9, fresh: true, allergens: [] },
+  pisang: { label: "Pisang", unit: "g", price: 8, kcal: 0.9, fresh: true, allergens: [], only: BUAH_STORES },
   kacang: { label: "Kacang tanah", unit: "g", price: 60, kcal: 5.6, fresh: false, allergens: ["kacang"] },
   // —— Tambahan: protein ——
   kembung: { label: "Ikan kembung", unit: "g", price: 35, kcal: 1.3, fresh: true, allergens: [] },
@@ -152,6 +158,18 @@ export const ING: Record<string, Ingredient> = {
   kunyit: { label: "Kunyit", unit: "g", price: 20, kcal: 1.0, fresh: true, allergens: [] },
   daunsalam: { label: "Daun salam", unit: "lembar", price: 150, kcal: 1, fresh: true, allergens: [] },
   lada: { label: "Lada bubuk", unit: "g", price: 80, kcal: 3, fresh: false, allergens: [] },
+
+  /* ---- Buah & yoghurt: buah tidak dijual di warung/minimarket lokal; yoghurt hanya di indomaret/alfamart/supermarket ---- */
+  jeruk: { label: "Jeruk", unit: "g", price: 14, kcal: 0.45, fresh: true, allergens: [], only: BUAH_STORES },
+  apel: { label: "Apel", unit: "g", price: 30, kcal: 0.52, fresh: true, allergens: [], only: BUAH_STORES },
+  semangka: { label: "Semangka", unit: "g", price: 8, kcal: 0.3, fresh: true, allergens: [], only: BUAH_STORES },
+  melon: { label: "Melon", unit: "g", price: 12, kcal: 0.34, fresh: true, allergens: [], only: BUAH_STORES },
+  pepaya: { label: "Pepaya", unit: "g", price: 10, kcal: 0.43, fresh: true, allergens: [], only: BUAH_STORES },
+  nanas: { label: "Nanas", unit: "g", price: 7, kcal: 0.5, fresh: true, allergens: [], only: BUAH_STORES },
+  jambu: { label: "Jambu biji", unit: "g", price: 20, kcal: 0.68, fresh: true, allergens: [], only: BUAH_STORES },
+  alpukat: { label: "Alpukat", unit: "g", price: 30, kcal: 1.6, fresh: true, allergens: [], only: BUAH_STORES },
+  anggur: { label: "Anggur", unit: "g", price: 40, kcal: 0.69, fresh: true, allergens: [], only: BUAH_STORES },
+  yoghurt: { label: "Yoghurt", unit: "cup", price: 7000, kcal: 120, fresh: false, allergens: ["susu"], only: ["indomaret", "alfamart", "supermarket"] },
 };
 
 /** Resep per 1 porsi (1 orang). Jumlah dalam satuan ING. */
@@ -262,6 +280,32 @@ export const RECIPES: Recipe[] = [
     ing: { beras: 100, ayam: 100, kacang: 25, kecap: 12, bamer: 8, cabai: 5, gula: 3, minyak: 5 } },
   { name: "BBQ daging sapi", tools: ["grill"], meals: ["siang", "malam"],
     ing: { beras: 100, sapi: 100, kecap: 15, bamer: 8, bputih: 5, gula: 5, minyak: 5, lada: 1 } },
+
+  /* ---- Juicer: jus buah & smoothie sebagai pelengkap sarapan (butuh juicer) ---- */
+  { name: "Jus jeruk + roti telur", tools: ["kompor", "wajan", "juicer"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, minyak: 5, gula: 5, jeruk: 250 } },
+  { name: "Jus apel + roti telur", tools: ["kompor", "wajan", "juicer"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, minyak: 5, gula: 5, apel: 250 } },
+  { name: "Jus pepaya + roti telur", tools: ["kompor", "wajan", "juicer"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, minyak: 5, gula: 5, pepaya: 250 } },
+  { name: "Jus semangka + roti telur", tools: ["kompor", "wajan", "juicer"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, minyak: 5, gula: 5, semangka: 350 } },
+  { name: "Jus melon + roti telur", tools: ["kompor", "wajan", "juicer"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, minyak: 5, gula: 5, melon: 300 } },
+  { name: "Jus nanas + roti telur", tools: ["kompor", "wajan", "juicer"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, minyak: 5, gula: 5, nanas: 250 } },
+  { name: "Jus jambu + roti telur", tools: ["kompor", "wajan", "juicer"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, minyak: 5, gula: 5, jambu: 250 } },
+  { name: "Jus anggur + roti telur", tools: ["kompor", "wajan", "juicer"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, minyak: 5, gula: 5, anggur: 200 } },
+  { name: "Jus alpukat + roti telur", tools: ["kompor", "wajan", "juicer"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, minyak: 5, gula: 5, alpukat: 150 } },
+  { name: "Smoothie pisang yoghurt + roti", tools: ["juicer"], meals: ["sarapan"],
+    ing: { roti: 2, pisang: 120, yoghurt: 1, susu: 100 } },
+  { name: "Smoothie anggur yoghurt + roti", tools: ["juicer"], meals: ["sarapan"],
+    ing: { roti: 2, anggur: 150, yoghurt: 1, susu: 100 } },
+  { name: "Smoothie alpukat yoghurt + roti", tools: ["juicer"], meals: ["sarapan"],
+    ing: { roti: 2, alpukat: 120, yoghurt: 1, susu: 100 } },
 ];
 
 export const SLOTS: { key: MealSlotKey; label: string; share: number }[] = [
@@ -308,6 +352,7 @@ function bestStore(k: string, stores: string[]): { store: string; mult: number }
     const st = STORES[s];
     if (!st) continue;
     if (ing.fresh && !st.fresh) continue; // bahan segar tidak dijual di sini
+    if (ing.only && !ing.only.includes(s)) continue; // toko tertentu saja (buah, yoghurt)
     if (!best || st.mult < best.mult) best = { store: s, mult: st.mult };
   }
   return best;
