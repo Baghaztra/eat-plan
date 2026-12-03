@@ -92,6 +92,9 @@ export const TOOLS: Record<string, string> = {
   kompor: "Kompor",
   wajan: "Wajan / penggorengan",
   panci: "Panci",
+  ricecooker: "Rice cooker",
+  oven: "Oven",
+  grill: "Bakaran / grill (BBQ)",
 };
 
 export const ALLERGENS: Record<string, string> = {
@@ -167,9 +170,9 @@ export const RECIPES: Recipe[] = [
     ing: { beras: 100, tahu: 80, tempe: 80, cabai: 5, bamer: 8, bputih: 4, kecap: 10, minyak: 10, gula: 3 } },
   { name: "Lele goreng sambal tomat", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
     ing: { beras: 100, lele: 150, cabai: 15, bamer: 10, minyak: 30, garam: 2, tomat: 30 } },
-  { name: "Mie telur tomat", tools: ["kompor", "panci"], meals: ["sarapan", "malam"],
+  { name: "Mie telur tomat", tools: ["kompor", "panci"], meals: ["sarapan", "siang", "malam"],
     ing: { mie: 1, telur: 1, tomat: 30, bputih: 5, bamer: 5, minyak: 5 } },
-  { name: "Roti telur", tools: ["kompor", "wajan"], meals: ["sarapan"],
+  { name: "Roti telur", tools: ["kompor", "wajan"], meals: ["sarapan", "siang"],
     ing: { roti: 2, telur: 1, minyak: 5, gula: 5 } },
   { name: "Bubur susu pisang", tools: ["kompor", "panci"], meals: ["sarapan"],
     ing: { beras: 40, susu: 150, pisang: 100, gula: 10 } },
@@ -225,14 +228,40 @@ export const RECIPES: Recipe[] = [
     ing: { beras: 100, santan: 60, bamer: 8, bputih: 4, daunsalam: 2, minyak: 5, garam: 1 } },
   { name: "Pancake pisang", tools: ["kompor", "wajan"], meals: ["sarapan"],
     ing: { terigu: 60, telur: 1, susu: 60, pisang: 60, gula: 10, minyak: 5 } },
-  { name: "Telur orak-arik sayur", tools: ["kompor", "wajan"], meals: ["sarapan"],
+  { name: "Telur orak-arik sayur", tools: ["kompor", "wajan"], meals: ["sarapan", "siang", "malam"],
     ing: { roti: 2, telur: 2, wortel: 30, buncis: 30, bamer: 5, minyak: 8, garam: 1 } },
   { name: "Bubur kacang hijau", tools: ["kompor", "panci"], meals: ["sarapan"],
     ing: { kacanghijau: 60, gula: 15, santan: 40 } },
-  { name: "Mie goreng telur", tools: ["kompor", "wajan"], meals: ["sarapan"],
+  { name: "Mie goreng telur", tools: ["kompor", "wajan"], meals: ["sarapan", "siang", "malam"],
     ing: { mie: 1, telur: 1, sawi: 30, bamer: 5, bputih: 3, kecap: 8, minyak: 8 } },
-  { name: "Sosis telur goreng", tools: ["kompor", "wajan"], meals: ["sarapan"],
+  { name: "Sosis telur goreng", tools: ["kompor", "wajan"], meals: ["sarapan", "siang", "malam"],
     ing: { sosis: 2, telur: 1, minyak: 8, garam: 1 } },
+
+  /* ---- Tanpa nasi: pengisi siang/malam saat rumah tanpa rice cooker ---- */
+  { name: "Mie nyemek telur", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { mie: 1, telur: 2, kecap: 10, cabai: 5, bamer: 8, bputih: 4, minyak: 8, tomat: 30 } },
+  { name: "Tumis kentang telur", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { kentang: 200, telur: 2, bamer: 8, cabai: 8, minyak: 12, garam: 1 } },
+
+  /* ---- Oven: butuh alat oven (siang/malam tetap wajib nasi) ---- */
+  { name: "Ayam panggang kecap", tools: ["oven"], meals: ["siang", "malam"],
+    ing: { beras: 100, ayam: 120, kecap: 15, bamer: 8, bputih: 5, gula: 5, minyak: 5 } },
+  { name: "Tahu panggang kecap", tools: ["oven"], meals: ["siang", "malam"],
+    ing: { beras: 100, tahu: 120, kecap: 15, bamer: 8, bputih: 4, gula: 3, minyak: 5 } },
+  { name: "Kentang panggang telur", tools: ["oven"], meals: ["siang", "malam"],
+    ing: { beras: 100, kentang: 150, telur: 1, wortel: 30, minyak: 8, garam: 2, lada: 1 } },
+  { name: "Roti panggang susu", tools: ["oven"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 1, susu: 50, pisang: 60, gula: 5, minyak: 3 } },
+
+  /* ---- Bakaran/BBQ: ikan bakar, ayam bakar, sate, BBQ ---- */
+  { name: "Ikan kembung bakar", tools: ["grill"], meals: ["siang", "malam"],
+    ing: { beras: 100, kembung: 150, cabai: 15, bamer: 10, tomat: 30, minyak: 5, garam: 2 } },
+  { name: "Ayam bakar kecap", tools: ["grill"], meals: ["siang", "malam"],
+    ing: { beras: 100, ayam: 120, kecap: 15, bamer: 8, bputih: 5, gula: 5, minyak: 5 } },
+  { name: "Sate ayam bumbu kacang", tools: ["grill"], meals: ["siang", "malam"],
+    ing: { beras: 100, ayam: 100, kacang: 25, kecap: 12, bamer: 8, cabai: 5, gula: 3, minyak: 5 } },
+  { name: "BBQ daging sapi", tools: ["grill"], meals: ["siang", "malam"],
+    ing: { beras: 100, sapi: 100, kecap: 15, bamer: 8, bputih: 5, gula: 5, minyak: 5, lada: 1 } },
 ];
 
 export const SLOTS: { key: MealSlotKey; label: string; share: number }[] = [
@@ -246,7 +275,7 @@ export const BASE_MEAL_BELI = 20000;
 
 export const DEFAULT_ANSWERS: Answers = {
   stores: ["pasar", "warung", "indomaret"],
-  tools: ["kompor", "wajan", "panci"],
+  tools: ["kompor", "wajan", "panci", "ricecooker"],
   pantry: ["beras", "telur", "minyak", "garam", "bamer", "bputih", "kecap", "gula"],
   allergies: [],
   likes: "",
@@ -310,6 +339,8 @@ function recipeCost(r: Recipe, inp: PlanInput): number {
 
 function feasible(r: Recipe, inp: PlanInput): boolean {
   if (!r.tools.every(t => inp.tools.includes(t))) return false;
+  // Tanpa rice cooker nasinya gak bisa dimasak → semua resep beras gugur
+  if ("beras" in r.ing && !inp.tools.includes("ricecooker")) return false;
   for (const k of Object.keys(r.ing)) {
     const ing = ING[k];
     if (!ing) return false;
@@ -346,9 +377,14 @@ function costTerm(projected: number, pace: number, w: number): number {
   return ratio <= 1 ? ratio * 1.2 : -(ratio - 1) * 6 * w;
 }
 
-/** Resep boleh mengisi slot: siang & malam wajib berisi nasi (beras). */
-function fitsSlot(r: Recipe, slot: MealSlotKey): boolean {
-  return r.meals.includes(slot) && (slot === "sarapan" || "beras" in r.ing);
+/**
+ * Resep boleh mengisi slot. Siang & malam wajib nasi bila ada rice cooker;
+ * tanpa rice cooker bebas — resep beras memang sudah gugur di `feasible`.
+ */
+function fitsSlot(r: Recipe, slot: MealSlotKey, inp: PlanInput): boolean {
+  if (!r.meals.includes(slot)) return false;
+  if (slot === "sarapan") return true;
+  return inp.tools.includes("ricecooker") ? "beras" in r.ing : !("beras" in r.ing);
 }
 
 /**
@@ -362,9 +398,9 @@ function findDayCombination(
   cap: number,
   target: number,
 ): [PlannedMeal, PlannedMeal, PlannedMeal] | null {
-  const sarapan = pool.filter(r => fitsSlot(r, "sarapan"));
-  const siang = pool.filter(r => fitsSlot(r, "siang"));
-  const malam = pool.filter(r => fitsSlot(r, "malam"));
+  const sarapan = pool.filter(r => fitsSlot(r, "sarapan", inp));
+  const siang = pool.filter(r => fitsSlot(r, "siang", inp));
+  const malam = pool.filter(r => fitsSlot(r, "malam", inp));
   let best: [PlannedMeal, PlannedMeal, PlannedMeal] | null = null;
   let bestCost = Infinity;
   let bestGap = Infinity;
@@ -427,7 +463,7 @@ function makePlan(inp: PlanInput, costWeight: number): PlanResult {
 
     for (const [si, slot] of SLOTS.entries()) {
       const st = target * slot.share;
-      const cands = pool.filter(r => fitsSlot(r, slot.key) && !today.has(r.name));
+      const cands = pool.filter(r => fitsSlot(r, slot.key, inp) && !today.has(r.name));
       if (!cands.length) {
         meals[slot.key] = null;
         warnings.push(`Hari ${d + 1} (${slot.label.toLowerCase()}): resepnya gak ada yang cocok nih.`);
@@ -523,13 +559,21 @@ function makePlan(inp: PlanInput, costWeight: number): PlanResult {
 function planWithBudget(inp: PlanInput): PlanResult {
   let w = 1;
   let plan = makePlan(inp, w);
-  for (let i = 0; i < 6; i++) {
-    if (!plan.ok || plan.total <= inp.budget) break;
+  let bestOver: Extract<PlanResult, { ok: true }> | null = null;
+  for (let i = 0; i < 10; i++) {
+    if (!plan.ok) return plan;
+    if (plan.total <= inp.budget) return plan;
+    if (!bestOver || plan.total < bestOver.total) bestOver = plan;
     w += 1.5;
     plan = makePlan(inp, w);
   }
-  if (plan.ok && plan.total > inp.budget) {
-    plan.warnings.push("Budgetnya kurang buat plan seini. Coba naikin budget atau kurangi hari/orangnya.");
+  if (plan.ok) {
+    if (plan.total <= inp.budget) return plan;
+    if (!bestOver || plan.total < bestOver.total) bestOver = plan;
+  }
+  if (bestOver) {
+    bestOver.warnings.push("Budgetnya kurang buat plan seini. Coba naikin budget atau kurangi hari/orangnya.");
+    return bestOver;
   }
   return plan;
 }

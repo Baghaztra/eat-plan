@@ -56,11 +56,11 @@ describe("kualitas plan", () => {
     }
   });
 
-  test("siang & malam selalu menyajikan nasi", () => {
+  test("siang & malam selalu menyajikan nasi (dengan rice cooker)", () => {
     const kombinasiAlat = [
-      ["kompor", "wajan", "panci"],
-      ["kompor", "panci"],
-      ["kompor", "wajan"],
+      ["kompor", "wajan", "panci", "ricecooker"],
+      ["kompor", "panci", "ricecooker"],
+      ["kompor", "wajan", "ricecooker"],
     ];
     for (const tools of kombinasiAlat) {
       const plan = createPlan({ ...DEFAULT_ANSWERS, days: 7, pantry: ["minyak", "garam"], tools });
@@ -74,6 +74,64 @@ describe("kualitas plan", () => {
         }
       }
     }
+  });
+
+  test("tanpa rice cooker: nasi hilang total, tapi siang/malam tetap terisi", () => {
+    const plan = createPlan({
+      ...DEFAULT_ANSWERS,
+      days: 7,
+      tools: ["kompor", "wajan", "panci"],
+      pantry: ["minyak", "garam"],
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    for (const d of plan.days) {
+      for (const slot of ["sarapan", "siang", "malam"] as const) {
+        const m = d.meals[slot];
+        expect(m).not.toBeNull();
+        expect(m && "beras" in m.ing).toBe(false);
+      }
+    }
+  });
+
+  test("oven: siang/malam diisi resep oven saat alatnya dicentang", () => {
+    const plan = createPlan({
+      ...DEFAULT_ANSWERS,
+      days: 7,
+      tools: ["ricecooker", "oven"],
+      pantry: [],
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    for (const d of plan.days) {
+      for (const slot of ["siang", "malam"] as const) {
+        const m = d.meals[slot];
+        expect(m).not.toBeNull();
+        expect(m && m.tools.includes("oven")).toBe(true);
+      }
+    }
+  });
+
+  test("grill: ikan bakar/BBQ muncul saat alatnya dicentang", () => {
+    const plan = createPlan({
+      ...DEFAULT_ANSWERS,
+      days: 7,
+      tools: ["ricecooker", "grill"],
+      pantry: ["minyak", "garam"],
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    const namaBakar = /bakar|BBQ|sate/i;
+    let ada = 0;
+    for (const d of plan.days) {
+      for (const slot of ["siang", "malam"] as const) {
+        const m = d.meals[slot];
+        expect(m).not.toBeNull();
+        expect(m && m.tools.includes("grill")).toBe(true);
+        if (m && namaBakar.test(m.name)) ada++;
+      }
+    }
+    expect(ada).toBeGreaterThan(0);
   });
 
   test("menu bervariasi — tidak berputar dalam siklus 3 hari", () => {

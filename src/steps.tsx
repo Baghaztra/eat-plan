@@ -198,7 +198,10 @@ export function ToolsStep({ value, onChange }: { value: string[]; onChange: (v: 
   return (
     <>
       <CheckGrid items={Object.entries(TOOLS)} value={value} onChange={onChange} />
-      <p className="hint">Belum punya alatnya? Biarin aja — resep yang butuh alat itu auto di-skip.</p>
+      <p className="hint">
+        Belum punya alatnya? Biarin aja — resep yang butuh alat itu auto di-skip. Rice cooker udah
+        dicentang bawaan: kalau gak punya, buang centangnya, opsi nasi otomatis gak muncul.
+      </p>
     </>
   );
 }

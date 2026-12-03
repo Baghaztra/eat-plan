@@ -34,9 +34,9 @@ Dibangun dengan **Bun + React 19 + TypeScript**, tanpa dependensi tambahan sama 
 
 - **Wizard 6 langkah**, bukan satu halaman panjang — progres terlihat, bisa mundur tanpa kehilangan jawaban, validasi muncul di langkah yang bermasalah.
 - **Input tap-tap**: preset durasi/orang/kalori/budget, chip suka-tidak suka, kartu checkbox besar, dan kotak cari untuk 42 bahan di dapur. Teks hanya tersedia sebagai pilihan tambahan bila daftar chip tidak mencukupi.
-- **Algoritma budget**: biaya dinilai terhadap laju harian (budget ÷ durasi ÷ orang) — budget longgar justru mendorong menu berkualitas, dan bila total melebihi budget plan dibuat ulang otomatis dengan bobot biaya yang lebih berat (maksimum 6 percobaan).
+- **Algoritma budget**: biaya dinilai terhadap laju harian (budget ÷ durasi ÷ orang) — budget longgar justru mendorong menu berkualitas, dan bila total melebihi budget plan dibuat ulang otomatis dengan bobot biaya yang lebih berat (maksimum 10 percobaan; bila semuanya masih lebih, percobaan yang paling mendekati budget yang dipakai).
 - **Jaminan kalori**: seleksi memantau kemajuan kalori sepanjang hari, dan hari yang bocor diperbaiki dengan kombinasi resep terbaik yang masih muat anggaran.
-- **Nasi wajib di siang & malam**: resep tanpa beras hanya boleh jadi sarapan, dan tab Jadwal menampilkan bahan/porsi tiap menu.
+- **Nasi wajib di siang & malam bila ada rice cooker**: dengan rice cooker, siang/malam selalu berisi nasi; tanpa rice cooker semua opsi nasi hilang dari menu **dan** daftar belanja, diisi resep bebas nasi (mie, roti, kentang-telur). Alat oven dan grill/bakar membuka resep khusus — ayam panggang, ikan bakar, sate, BBQ. Tab Jadwal menampilkan bahan/porsi tiap menu.
 - **Menu variatif**: resep yang paling lama tidak dipakai diprioritaskan, tidak ada lagi pola siklus 3 hari yang berulang.
 - **Peringatan otomatis**: resep tidak cocok, kalori di luar target, budget kelebihan.
 - **Daftar belanja per toko** dengan subtotal, plus catatan bahan dari stok rumah.
@@ -172,7 +172,8 @@ Cakupan saat ini (`src/planner.test.ts`):
 - Bahan yang ditandai ada di rumah **tidak** masuk daftar belanja.
 - `validateStep` menolak input tidak valid (toko kosong, hari 0, kalori terbalik, budget 0) dan menerima input default.
 - Setiap hari memenuhi kalori minimum selama budget mencukupi (regresi: dulu sering kurang padahal budget masih ada).
-- Siang & malam selalu menyajikan nasi, di semua kombinasi alat masak.
+- Siang & malam selalu menyajikan nasi di semua kombinasi alat **saat rice cooker aktif**; tanpa rice cooker tidak ada nasi sama sekali dan semua slot tetap terisi.
+- Dengan alat oven / grill, siang & malam diisi resep oven / bakaran (ayam panggang, ikan bakar, sate, BBQ).
 - Menu 7 hari bervariasi — tidak berputar dalam siklus 3 hari.
 - Total belanja tidak melebihi budget pada skenario yang wajar.
 
