@@ -38,7 +38,7 @@ function Summary({ plan, answers }: { plan: Plan; answers: Answers }) {
     <>
       <div className="stats">
         <div className="stat">
-          Estimasi belanja
+          Total belanja
           <b>{rp(plan.total)}</b>
         </div>
         <div className="stat">
@@ -58,7 +58,7 @@ function Summary({ plan, answers }: { plan: Plan; answers: Answers }) {
       </div>
 
       <p className="hint">
-        Pembanding: beli jadi {rp(BASE_MEAL_BELI)}/porsi × 3 porsi × {answers.people} orang × {days} hari ={" "}
+        Kalau beli jadi: {rp(BASE_MEAL_BELI)}/porsi × 3 porsi × {answers.people} orang × {days} hari ={" "}
         {rp(baseline)}.
       </p>
 
@@ -100,7 +100,7 @@ function Schedule({ plan, answers }: { plan: Plan; answers: Answers }) {
           })}
         </article>
       ))}
-      <p className="hint">Estimasi biaya per hari adalah bahan untuk seluruh orang, sebelum dibagi ke daftar belanja.</p>
+      <p className="hint">Biaya per hari ini udah dihitung buat semua orang, belom dibagi ke daftar belanja.</p>
     </div>
   );
 }
@@ -142,10 +142,10 @@ function Shopping({ plan, answers }: { plan: Plan; answers: Answers }) {
 
       {answers.pantry.length > 0 && (
         <section className="shop-card shop-card-note">
-          <h3>🏪 Dari stok rumah (tidak dibeli)</h3>
+          <h3>🏪 Dari stok rumah (gak dibeli)</h3>
           <p className="hint">
-            {answers.pantry.map(k => ING[k]?.label ?? k).join(", ")}. Pastikan stoknya cukup untuk {plan.days.length}{" "}
-            hari.
+            {answers.pantry.map(k => ING[k]?.label ?? k).join(", ")}. Pastikan stoknya cukup buat {plan.days.length}{" "}
+            hari ya.
           </p>
         </section>
       )}

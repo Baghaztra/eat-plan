@@ -154,9 +154,9 @@ function NumberField({
 
 export function StartScreen({ onStart }: { onStart: () => void }) {
   const perks = [
-    { icon: "🎯", title: "6 langkah singkat", desc: "Satu pertanyaan per layar, ketuk Lanjut terus." },
-    { icon: "💰", title: "Sesuai budget", desc: "Plan otomatis diusahakan tidak melebihi budget." },
-    { icon: "🛒", title: "Daftar belanja siap", desc: "Terpecah per toko, stok rumah tidak dihitung beli." },
+    { icon: "🎯", title: "6 langkah doang", desc: "Satu pertanyaan satu layar, ketuk Lanjut terus." },
+    { icon: "💰", title: "Aman di budget", desc: "Plan auto dijaga biar gak nembus budget." },
+    { icon: "🛒", title: "Belanjaan ready", desc: "Udah dibagi per toko, stok rumah gak usah dibeli." },
   ];
   return (
     <section className="start">
@@ -164,7 +164,7 @@ export function StartScreen({ onStart }: { onStart: () => void }) {
         <div className="hero-emoji" aria-hidden="true">🥗</div>
         <h1>Meal Planner Hemat</h1>
         <p className="lede">
-          Rencana sarapan, siang, dan malam satu minggu ke depan — pas di kantong, pas di kalori.
+          Menu sarapan, siang, sampe malam buat seminggu ke depan — pas di kantong, pas di kalori.
         </p>
       </div>
       <ul className="perks">
@@ -179,9 +179,9 @@ export function StartScreen({ onStart }: { onStart: () => void }) {
         ))}
       </ul>
       <button type="button" className="btn btn-primary btn-lg" onClick={onStart}>
-        Mulai
+        Gas mulai 🚀
       </button>
-      <p className="hint center">Isi 6 langkah singkat, kurang dari 2 menit.</p>
+      <p className="hint center">Cuma 6 langkah, belom nyampe 2 menit.</p>
     </section>
   );
 }
@@ -198,7 +198,7 @@ export function ToolsStep({ value, onChange }: { value: string[]; onChange: (v: 
   return (
     <>
       <CheckGrid items={Object.entries(TOOLS)} value={value} onChange={onChange} />
-      <p className="hint">Belum punya alatnya? Biarkan saja — resep yang butuh alat itu akan dilewati.</p>
+      <p className="hint">Belum punya alatnya? Biarin aja — resep yang butuh alat itu auto di-skip.</p>
     </>
   );
 }
@@ -224,10 +224,10 @@ export function PantryStep({ value, onChange }: { value: string[]; onChange: (v:
       {items.length ? (
         <CheckGrid items={items.map(([k, v]) => [k, v.label])} value={value} onChange={onChange} />
       ) : (
-        <p className="empty">Tidak ada bahan yang cocok dengan “{q}”.</p>
+        <p className="empty">Gak ada bahan yang cocok sama “{q}”.</p>
       )}
       <p className="hint">
-        <b>{value.length}</b> bahan terpilih dianggap sudah dibeli, jadi tidak masuk daftar belanja.
+        <b>{value.length}</b> bahan dianggap udah ada di rumah, jadi gak masuk daftar belanja.
       </p>
     </>
   );
@@ -313,7 +313,7 @@ export function AllergiesStep({ value, onChange }: { value: string[]; onChange: 
   return (
     <>
       <CheckGrid items={Object.entries(ALLERGENS)} value={value} onChange={onChange} />
-      <p className="hint">Tidak ada alergi? Lanjut saja, daftarnya boleh kosong.</p>
+      <p className="hint">Gak ada alergi? Langsung lanjut aja, daftarnya boleh kosong.</p>
     </>
   );
 }
@@ -337,7 +337,7 @@ export function PreferencesStep({ value, onChange }: { value: Answers; onChange:
           onToggle={t => onChange({ likes: toggle(likes, t) })}
         />
         <AddTermForm
-          placeholder="Tambahan yang suka…"
+          placeholder="Makanan lain yang suka…"
           existing={likes}
           onAdd={t => onChange({ likes: [...likes, t].join(", ") })}
         />
@@ -351,12 +351,12 @@ export function PreferencesStep({ value, onChange }: { value: Answers; onChange:
           onToggle={t => onChange({ dislikes: toggle(dislikes, t) })}
         />
         <AddTermForm
-          placeholder="Tambahan yang tidak suka…"
+          placeholder="Makanan lain yang benci…"
           existing={dislikes}
           onAdd={t => onChange({ dislikes: [...dislikes, t].join(", ") })}
         />
       </fieldset>
-      <p className="hint">Cukup ketuk chip-nya, tidak perlu mengetik.</p>
+      <p className="hint">Tinggal ketuk chipnya, gak perlu ngetik.</p>
     </div>
   );
 }

@@ -30,38 +30,38 @@ type StepDef = {
 const STEPS: StepDef[] = [
   {
     key: "stores",
-    title: "Tempat belanja",
-    desc: "Pilih tempat yang biasa kamu datangi. Harga otomatis menyesuaikan tiap toko.",
+    title: "Biasanya belanja di mana?",
+    desc: "Pilih tempat langgananmu, harga otomatis ngikutin tiap toko.",
     render: (a, patch) => <StoresStep value={a.stores} onChange={stores => patch({ stores })} />,
   },
   {
     key: "tools",
-    title: "Alat masak yang dimiliki",
-    desc: "Hanya resep yang bisa dimasak dengan alat berikut yang akan dipakai.",
+    title: "Alat masak di rumah",
+    desc: "Resep yang butuh alat di luar ini auto di-skip, tenang aja.",
     render: (a, patch) => <ToolsStep value={a.tools} onChange={tools => patch({ tools })} />,
   },
   {
     key: "pantry",
-    title: "Bahan yang sudah ada di rumah",
-    desc: "Bahan ini dianggap sudah dibeli, jadi tidak masuk daftar belanja.",
+    title: "Yang udah ada di rumah",
+    desc: "Bahan ini dianggap ready, jadi gak bakal masuk daftar belanja.",
     render: (a, patch) => <PantryStep value={a.pantry} onChange={pantry => patch({ pantry })} />,
   },
   {
     key: "target",
     title: "Target & kebutuhan",
-    desc: "Kalori, jumlah orang, durasi, dan budget. Cukup ketuk preset yang cocok.",
+    desc: "Kalori, jumlah orang, durasi, sama budget — ketuk preset yang cocok, beres.",
     render: (a, patch) => <TargetStep value={a} onChange={patch} />,
   },
   {
     key: "allergies",
-    title: "Pantangan alergi",
-    desc: "Resep yang mengandung alergi berikut otomatis dihindari.",
+    title: "Ada pantangan gak?",
+    desc: "Resep yang ada bahan ini auto dijauhin.",
     render: (a, patch) => <AllergiesStep value={a.allergies} onChange={allergies => patch({ allergies })} />,
   },
   {
     key: "preferences",
-    title: "Preferensi",
-    desc: "Ketuk chip yang kamu suka atau tidak suka. Boleh dilewati.",
+    title: "Suka & benci",
+    desc: "Ketuk chip yang kamu suka atau benci. Skip juga gpp.",
     render: (a, patch) => <PreferencesStep value={a} onChange={patch} />,
   },
 ];
@@ -145,7 +145,7 @@ export function App() {
           </div>
         </header>
         <main className="sheet sheet-wide">
-          <h2 className="result-title">Rencana makan kamu</h2>
+          <h2 className="result-title">Nih rencana makan kamu</h2>
           <p className="lede">
             {plan.days.length} hari · {answers.people} orang · budget {answers.budget.toLocaleString("id-ID")}
           </p>
@@ -154,10 +154,10 @@ export function App() {
         <footer className="nav nav-wide">
           <div className="nav-inner">
             <button type="button" className="btn btn-ghost" onClick={restart}>
-              Mulai baru
+              Mulai dari nol
             </button>
             <button type="button" className="btn btn-primary" onClick={edit}>
-              Ubah pengaturan
+              Edit jawaban
             </button>
           </div>
         </footer>
@@ -212,10 +212,10 @@ export function App() {
       <footer className="nav">
         <div className="nav-inner">
           <button type="button" className="btn btn-ghost" onClick={goBack}>
-            {step === 0 ? "Start" : "Kembali"}
+            {step === 0 ? "Start" : "Balik"}
           </button>
           <button type="button" className="btn btn-primary" onClick={goNext}>
-            {step === LAST ? "Buat Plan ✨" : "Lanjut"}
+            {step === LAST ? "Buat plan, gas ✨" : "Lanjut"}
           </button>
         </div>
       </footer>

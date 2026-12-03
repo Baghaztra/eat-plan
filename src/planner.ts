@@ -399,7 +399,7 @@ function makePlan(inp: PlanInput, costWeight: number): PlanResult {
     return {
       ok: false,
       error:
-        "Tidak ada resep yang cocok. Coba tambah alat masak, kurangi pantangan/tidak suka, atau tambah tempat belanja.",
+        "Gak ada resep yang cocok 😵 Coba tambah alat masak, kurangi pantangan, atau nambah tempat belanja.",
     };
   }
 
@@ -430,7 +430,7 @@ function makePlan(inp: PlanInput, costWeight: number): PlanResult {
       const cands = pool.filter(r => fitsSlot(r, slot.key) && !today.has(r.name));
       if (!cands.length) {
         meals[slot.key] = null;
-        warnings.push(`Hari ${d + 1} (${slot.label.toLowerCase()}): tidak ada resep yang cocok.`);
+        warnings.push(`Hari ${d + 1} (${slot.label.toLowerCase()}): resepnya gak ada yang cocok nih.`);
         continue;
       }
       let best: PlannedMeal | null = null;
@@ -490,7 +490,7 @@ function makePlan(inp: PlanInput, costWeight: number): PlanResult {
 
     if (kcal < inp.kcalMin || kcal > inp.kcalMax) {
       warnings.push(
-        `Hari ${d + 1}: total ${Math.round(kcal)} kkal/orang di luar target (${inp.kcalMin}–${inp.kcalMax}).`,
+        `Hari ${d + 1}: totalnya ${Math.round(kcal)} kkal, belum masuk rentang ${inp.kcalMin}–${inp.kcalMax} nih.`,
       );
     }
   }
@@ -529,7 +529,7 @@ function planWithBudget(inp: PlanInput): PlanResult {
     plan = makePlan(inp, w);
   }
   if (plan.ok && plan.total > inp.budget) {
-    plan.warnings.push("Plan terbaik masih melebihi budget. Naikkan budget atau kurangi jumlah hari/orang.");
+    plan.warnings.push("Budgetnya kurang buat plan seini. Coba naikin budget atau kurangi hari/orangnya.");
   }
   return plan;
 }
@@ -546,13 +546,13 @@ export function createPlan(a: Answers): PlanResult {
 export function validateStep(step: StepKey, a: Answers): string[] {
   const errors: string[] = [];
   if (step === "stores" && a.stores.length === 0) {
-    errors.push("Pilih minimal satu tempat belanja.");
+    errors.push("Pilih satu tempat belanja dulu ya.");
   }
   if (step === "target") {
-    if (!(a.people >= 1)) errors.push("Jumlah orang minimal 1.");
+    if (!(a.people >= 1)) errors.push("Jumlah orang minimal 1 ya.");
     if (!Number.isFinite(a.days) || a.days < 1 || a.days > 14) errors.push("Durasi harus 1–14 hari.");
     if (!(Number.isFinite(a.kcalMin) && a.kcalMin > 0 && a.kcalMin <= a.kcalMax)) {
-      errors.push("Range kalori tidak valid.");
+      errors.push("Range kalori-nya gak valid, cek lagi.");
     }
     if (!(Number.isFinite(a.budget) && a.budget > 0)) errors.push("Budget harus lebih dari 0.");
   }
