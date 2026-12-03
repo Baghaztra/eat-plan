@@ -128,6 +128,27 @@ export const ING: Record<string, Ingredient> = {
   gula: { label: "Gula pasir", unit: "g", price: 17, kcal: 3.9, fresh: false, allergens: [] },
   pisang: { label: "Pisang", unit: "g", price: 8, kcal: 0.9, fresh: true, allergens: [] },
   kacang: { label: "Kacang tanah", unit: "g", price: 60, kcal: 5.6, fresh: false, allergens: ["kacang"] },
+  // —— Tambahan: protein ——
+  kembung: { label: "Ikan kembung", unit: "g", price: 35, kcal: 1.3, fresh: true, allergens: [] },
+  sapi: { label: "Daging sapi", unit: "g", price: 120, kcal: 2.5, fresh: true, allergens: [] },
+  sosis: { label: "Sosis sapi", unit: "batang", price: 2000, kcal: 90, fresh: false, allergens: [] },
+  teri: { label: "Teri", unit: "g", price: 70, kcal: 3.0, fresh: false, allergens: [] },
+  kacanghijau: { label: "Kacang hijau", unit: "g", price: 18, kcal: 3.4, fresh: false, allergens: [] },
+  // —— Tambahan: karbo & bahan kering ——
+  santan: { label: "Santan instan", unit: "ml", price: 28, kcal: 1.8, fresh: false, allergens: [] },
+  terigu: { label: "Tepung terigu", unit: "g", price: 10, kcal: 3.6, fresh: false, allergens: ["gluten"] },
+  jagung: { label: "Jagung manis", unit: "g", price: 10, kcal: 0.9, fresh: true, allergens: [] },
+  // —— Tambahan: sayur ——
+  buncis: { label: "Buncis", unit: "g", price: 18, kcal: 0.3, fresh: true, allergens: [] },
+  sawi: { label: "Sawi hijau", unit: "g", price: 12, kcal: 0.13, fresh: true, allergens: [] },
+  tauge: { label: "Tauge", unit: "g", price: 10, kcal: 0.3, fresh: true, allergens: [] },
+  labu: { label: "Labu siam", unit: "g", price: 12, kcal: 0.19, fresh: true, allergens: [] },
+  // —— Tambahan: bumbu ——
+  jahe: { label: "Jahe", unit: "g", price: 25, kcal: 0.8, fresh: true, allergens: [] },
+  sereh: { label: "Serai", unit: "batang", price: 500, kcal: 5, fresh: true, allergens: [] },
+  kunyit: { label: "Kunyit", unit: "g", price: 20, kcal: 1.0, fresh: true, allergens: [] },
+  daunsalam: { label: "Daun salam", unit: "lembar", price: 150, kcal: 1, fresh: true, allergens: [] },
+  lada: { label: "Lada bubuk", unit: "g", price: 80, kcal: 3, fresh: false, allergens: [] },
 };
 
 /** Resep per 1 porsi (1 orang). Jumlah dalam satuan ING. */
@@ -166,6 +187,52 @@ export const RECIPES: Recipe[] = [
     ing: { beras: 100, tempe: 80, kacang: 20, kecap: 10, gula: 5, cabai: 5, bputih: 4, minyak: 10 } },
   { name: "Roti selai SKM (tanpa masak)", tools: [], meals: ["sarapan"],
     ing: { roti: 2, skm: 20 } },
+
+  /* ---- Tambahan: siang & malam (semua wajib beras, sesuai selera Indonesia) ---- */
+  { name: "Ayam bumbu kunyit", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { beras: 100, ayam: 120, kunyit: 5, bamer: 10, bputih: 5, daunsalam: 2, minyak: 12, garam: 2 } },
+  { name: "Ikan kembung goreng sambal", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { beras: 100, kembung: 150, cabai: 15, bamer: 10, tomat: 30, minyak: 25, garam: 2 } },
+  { name: "Sup ikan kembung wortel", tools: ["kompor", "panci"], meals: ["siang", "malam"],
+    ing: { beras: 100, kembung: 120, wortel: 40, bamer: 8, bputih: 5, jahe: 3, minyak: 5, garam: 2 } },
+  { name: "Daging sapi kecap", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { beras: 100, sapi: 100, kecap: 15, bamer: 10, bputih: 5, minyak: 10, gula: 5 } },
+  { name: "Capcay telur", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { beras: 100, telur: 1, wortel: 40, buncis: 50, sawi: 60, bamer: 8, bputih: 5, minyak: 8, garam: 2 } },
+  { name: "Tumis buncis tempe", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { beras: 100, buncis: 80, tempe: 80, cabai: 8, bamer: 8, bputih: 4, minyak: 8, garam: 1 } },
+  { name: "Sayur lodeh labu", tools: ["kompor", "panci"], meals: ["siang", "malam"],
+    ing: { beras: 100, labu: 120, santan: 60, bamer: 8, bputih: 5, daunsalam: 2, garam: 2 } },
+  { name: "Telur balado", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { beras: 100, telur: 2, cabai: 15, bamer: 10, tomat: 30, minyak: 12, gula: 3 } },
+  { name: "Tahu tempe bacem", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { beras: 100, tahu: 70, tempe: 70, kecap: 20, gula: 8, bamer: 8, bputih: 4, minyak: 8 } },
+  { name: "Sosis goreng sayur", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { beras: 100, sosis: 2, wortel: 40, buncis: 50, bamer: 5, minyak: 8, garam: 1 } },
+  { name: "Tumis tauge tahu", tools: ["kompor", "wajan"], meals: ["siang", "malam"],
+    ing: { beras: 100, tauge: 100, tahu: 80, bamer: 8, bputih: 5, cabai: 5, minyak: 8, garam: 1 } },
+  { name: "Ayam santan (opor)", tools: ["kompor", "panci"], meals: ["siang", "malam"],
+    ing: { beras: 100, ayam: 120, santan: 80, bamer: 8, bputih: 5, kunyit: 4, daunsalam: 2, garam: 2 } },
+  { name: "Sayur asem jagung", tools: ["kompor", "panci"], meals: ["siang", "malam"],
+    ing: { beras: 100, jagung: 100, wortel: 40, kacanghijau: 30, bamer: 8, gula: 5, garam: 2, minyak: 5 } },
+  { name: "Nasi goreng kampung", tools: ["kompor", "wajan"], meals: ["sarapan", "malam"],
+    ing: { beras: 100, telur: 1, teri: 15, sawi: 30, kecap: 10, bamer: 8, minyak: 10, garam: 1 } },
+
+  /* ---- Tambahan: sarapan ---- */
+  { name: "Bubur ayam", tools: ["kompor", "panci"], meals: ["sarapan"],
+    ing: { beras: 80, ayam: 60, bamer: 8, bputih: 4, jahe: 3, garam: 1 } },
+  { name: "Nasi uduk", tools: ["kompor", "panci"], meals: ["sarapan"],
+    ing: { beras: 100, santan: 60, bamer: 8, bputih: 4, daunsalam: 2, minyak: 5, garam: 1 } },
+  { name: "Pancake pisang", tools: ["kompor", "wajan"], meals: ["sarapan"],
+    ing: { terigu: 60, telur: 1, susu: 60, pisang: 60, gula: 10, minyak: 5 } },
+  { name: "Telur orak-arik sayur", tools: ["kompor", "wajan"], meals: ["sarapan"],
+    ing: { roti: 2, telur: 2, wortel: 30, buncis: 30, bamer: 5, minyak: 8, garam: 1 } },
+  { name: "Bubur kacang hijau", tools: ["kompor", "panci"], meals: ["sarapan"],
+    ing: { kacanghijau: 60, gula: 15, santan: 40 } },
+  { name: "Mie goreng telur", tools: ["kompor", "wajan"], meals: ["sarapan"],
+    ing: { mie: 1, telur: 1, sawi: 30, bamer: 5, bputih: 3, kecap: 8, minyak: 8 } },
+  { name: "Sosis telur goreng", tools: ["kompor", "wajan"], meals: ["sarapan"],
+    ing: { sosis: 2, telur: 1, minyak: 8, garam: 1 } },
 ];
 
 export const SLOTS: { key: MealSlotKey; label: string; share: number }[] = [
@@ -267,6 +334,61 @@ function pantryScore(r: Recipe, inp: PlanInput): number {
    ALGORITMA PLANNER
    ========================================================= */
 
+/**
+ * Biaya dinilai terhadap laju harian (budget × 0,95 ÷ durasi ÷ orang),
+ * bukan absolut: di bawah laju justru mendapat bonus kecil supaya budget
+ * longgar dipakai untuk menu berkualitas; di atas laju dihukum makin
+ * tajam (diperberat lagi oleh bobot `w` saat over budget).
+ */
+function costTerm(projected: number, pace: number, w: number): number {
+  if (!(pace > 0)) return 0;
+  const ratio = projected / pace;
+  return ratio <= 1 ? ratio * 1.2 : -(ratio - 1) * 6 * w;
+}
+
+/** Resep boleh mengisi slot: siang & malam wajib berisi nasi (beras). */
+function fitsSlot(r: Recipe, slot: MealSlotKey): boolean {
+  return r.meals.includes(slot) && (slot === "sarapan" || "beras" in r.ing);
+}
+
+/**
+ * Brute force kombinasi sarapan+siang+malam (nama unik) yang masuk rentang
+ * kalori dan biayanya tidak melewati `cap`. Dipakai repair hari yang bocor;
+ * pilih yang termurah (kalori tercukupi tanpa membengkakkan belanja).
+ */
+function findDayCombination(
+  pool: PlannedMeal[],
+  inp: PlanInput,
+  cap: number,
+  target: number,
+): [PlannedMeal, PlannedMeal, PlannedMeal] | null {
+  const sarapan = pool.filter(r => fitsSlot(r, "sarapan"));
+  const siang = pool.filter(r => fitsSlot(r, "siang"));
+  const malam = pool.filter(r => fitsSlot(r, "malam"));
+  let best: [PlannedMeal, PlannedMeal, PlannedMeal] | null = null;
+  let bestCost = Infinity;
+  let bestGap = Infinity;
+  for (const b of sarapan) {
+    for (const s of siang) {
+      if (s.name === b.name) continue;
+      for (const m of malam) {
+        if (m.name === b.name || m.name === s.name) continue;
+        const cost = b.cost + s.cost + m.cost;
+        if (cost > cap || cost > bestCost) continue;
+        const kcal = b.kcal + s.kcal + m.kcal;
+        if (kcal < inp.kcalMin || kcal > inp.kcalMax) continue;
+        const gap = Math.abs(kcal - target);
+        if (cost < bestCost || gap < bestGap) {
+          bestCost = cost;
+          bestGap = gap;
+          best = [b, s, m];
+        }
+      }
+    }
+  }
+  return best;
+}
+
 function makePlan(inp: PlanInput, costWeight: number): PlanResult {
   const pool: PlannedMeal[] = RECIPES.filter(r => feasible(r, inp)).map(r => ({
     ...r,
@@ -282,17 +404,30 @@ function makePlan(inp: PlanInput, costWeight: number): PlanResult {
   }
 
   const target = (inp.kcalMin + inp.kcalMax) / 2;
+  const pace = (inp.budget * 0.95) / (inp.days * Math.max(1, inp.people));
+  const budgetPerDay = inp.budget / (inp.days * Math.max(1, inp.people));
+  // Kumulasi share tiap slot (0.25 → 0.60 → 1.00) untuk pantau kemajuan kalori hari
+  const cumShare: number[] = [];
+  {
+    let acc = 0;
+    for (const s of SLOTS) {
+      acc += s.share;
+      cumShare.push(acc);
+    }
+  }
+  const lastUsed: Record<string, number> = {};
   const dayList: DayPlan[] = [];
   const warnings: string[] = [];
 
   for (let d = 0; d < inp.days; d++) {
     const today = new Set<string>();
     const meals = {} as Record<MealSlotKey, PlannedMeal | null>;
-    const recent = dayList.slice(-2);
+    let dayCost = 0;
+    let dayKcal = 0;
 
-    for (const slot of SLOTS) {
+    for (const [si, slot] of SLOTS.entries()) {
       const st = target * slot.share;
-      const cands = pool.filter(r => r.meals.includes(slot.key) && !today.has(r.name));
+      const cands = pool.filter(r => fitsSlot(r, slot.key) && !today.has(r.name));
       if (!cands.length) {
         meals[slot.key] = null;
         warnings.push(`Hari ${d + 1} (${slot.label.toLowerCase()}): tidak ada resep yang cocok.`);
@@ -301,16 +436,20 @@ function makePlan(inp: PlanInput, costWeight: number): PlanResult {
       let best: PlannedMeal | null = null;
       let bestScore = -Infinity;
       for (const r of cands) {
-        const usedRecently = recent.filter(p =>
-          Object.values(p.meals).some(m => m && m.name === r.name),
-        ).length;
+        // Variasi: resep yang paling lama tidak dipakai menang (round-robin),
+        // menekan pola siklus yang berulang tiap 3 hari.
+        const prev = lastUsed[r.name];
+        const since = prev === undefined ? 99 : d - prev;
+        // Jangan biarkan hari tertinggal dari kalori minimum sejak awal
+        const shortfall = Math.max(0, inp.kcalMin * cumShare[si]! - (dayKcal + r.kcal));
         const score =
-          -Math.abs(r.kcal - st) / st * 3 +
+          -Math.abs(r.kcal - st) / st * 3 -
+          (shortfall / inp.kcalMin) * 6 +
           likeScore(r, inp) * 2 +
-          pantryScore(r, inp) * 0.5 -
-          costWeight * r.cost / 10000 -
-          usedRecently * 1.5 +
-          Math.random() * 0.3;
+          pantryScore(r, inp) * 0.5 +
+          costTerm(dayCost + r.cost, pace, costWeight) +
+          Math.min(since, 5) * 0.7 +
+          Math.random() * 0.5;
         if (score > bestScore) {
           bestScore = score;
           best = r;
@@ -322,11 +461,32 @@ function makePlan(inp: PlanInput, costWeight: number): PlanResult {
       }
       meals[slot.key] = best;
       today.add(best.name);
+      dayCost += best.cost;
+      dayKcal += best.kcal;
     }
 
-    const kcal = Object.values(meals).reduce((a, m) => a + (m ? m.kcal : 0), 0);
-    const cost = Object.values(meals).reduce((a, m) => a + (m ? m.cost : 0), 0);
+    // —— Repair kalori: bila hari di luar rentang, cari kombinasi 3 resep
+    //    unik yang masuk rentang dan tidak melewati anggaran harian penuh
+    //    (bukan laju 0,95 — masih ada sisa untuk pembulatan belanja).
+    //    Tidak ada kombinasi = budget/pool memang tidak mendukung → warning.
+    let kcal = 0;
+    for (const m of Object.values(meals)) kcal += m ? m.kcal : 0;
+    let cost = dayCost;
+    if ((kcal < inp.kcalMin || kcal > inp.kcalMax) && meals.sarapan && meals.siang && meals.malam) {
+      const fix = findDayCombination(pool, inp, Math.max(budgetPerDay, dayCost), target);
+      if (fix) {
+        meals.sarapan = fix[0];
+        meals.siang = fix[1];
+        meals.malam = fix[2];
+        kcal = fix[0].kcal + fix[1].kcal + fix[2].kcal;
+        cost = fix[0].cost + fix[1].cost + fix[2].cost;
+        today.clear();
+        for (const f of fix) today.add(f.name);
+      }
+    }
+
     dayList.push({ meals, kcal, cost });
+    for (const m of Object.values(meals)) if (m) lastUsed[m.name] = d;
 
     if (kcal < inp.kcalMin || kcal > inp.kcalMax) {
       warnings.push(

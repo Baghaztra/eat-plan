@@ -318,8 +318,8 @@ export function AllergiesStep({ value, onChange }: { value: string[]; onChange: 
   );
 }
 
-const LIKE_CHIPS = ["telur", "tempe", "tahu", "ayam", "ikan", "mie", "roti", "kentang", "tomat", "bayam", "susu", "pisang"];
-const DISLIKE_CHIPS = ["telur", "tempe", "tahu", "ayam", "kol", "bayam", "kangkung", "mie", "kacang", "cabai", "susu", "kecap"];
+const LIKE_CHIPS = ["telur", "tempe", "tahu", "ayam", "ikan", "sapi", "sosis", "mie", "roti", "kentang", "jagung", "tomat", "bayam", "santan", "susu", "pisang"];
+const DISLIKE_CHIPS = ["telur", "tempe", "tahu", "ayam", "ikan", "sapi", "kol", "bayam", "kangkung", "mie", "kacang", "cabai", "santan", "susu", "kecap"];
 
 export function PreferencesStep({ value, onChange }: { value: Answers; onChange: Patch }) {
   const likes = parseTerms(value.likes);

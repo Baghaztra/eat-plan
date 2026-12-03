@@ -35,3 +35,68 @@ describe("validateStep", () => {
     expect(validateStep("target", DEFAULT_ANSWERS)).toHaveLength(0);
   });
 });
+
+/* Regresi atas temuan pengujian user:
+   1. budget longgar tidak dipakai & menu itu-itu (siklus 3 hari)
+   2. siang/malam kadang tanpa nasi
+   3. kalori di bawah minimum padahal budget masih ada            */
+describe("kualitas plan", () => {
+  test("hari memenuhi kalori minimum selama budget mencukupi", () => {
+    const skenario: Answers[] = [
+      { ...DEFAULT_ANSWERS, budget: 200000, people: 1, pantry: [] },
+      { ...DEFAULT_ANSWERS, budget: 500000, people: 1, pantry: [] },
+      { ...DEFAULT_ANSWERS, budget: 300000, people: 1, pantry: ["minyak", "garam"] },
+      { ...DEFAULT_ANSWERS, budget: 200000, pantry: ["minyak", "garam"] },
+    ];
+    for (const a of skenario) {
+      const plan = createPlan(a);
+      expect(plan.ok).toBe(true);
+      if (!plan.ok) return;
+      for (const d of plan.days) expect(d.kcal).toBeGreaterThanOrEqual(a.kcalMin);
+    }
+  });
+
+  test("siang & malam selalu menyajikan nasi", () => {
+    const kombinasiAlat = [
+      ["kompor", "wajan", "panci"],
+      ["kompor", "panci"],
+      ["kompor", "wajan"],
+    ];
+    for (const tools of kombinasiAlat) {
+      const plan = createPlan({ ...DEFAULT_ANSWERS, days: 7, pantry: ["minyak", "garam"], tools });
+      expect(plan.ok).toBe(true);
+      if (!plan.ok) return;
+      for (const d of plan.days) {
+        for (const slot of ["siang", "malam"] as const) {
+          const m = d.meals[slot];
+          expect(m).not.toBeNull();
+          expect(m && "beras" in m.ing).toBe(true);
+        }
+      }
+    }
+  });
+
+  test("menu bervariasi — tidak berputar dalam siklus 3 hari", () => {
+    const plan = createPlan({ ...DEFAULT_ANSWERS, days: 7, pantry: ["minyak", "garam"] });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    const namaHari = (i: number) =>
+      (["sarapan", "siang", "malam"] as const).map(s => plan.days[i]!.meals[s]?.name).join("|");
+    expect(namaHari(0)).not.toBe(namaHari(3));
+    const unik = new Set(
+      plan.days.flatMap(d =>
+        (["sarapan", "siang", "malam"] as const).map(s => d.meals[s]?.name).filter(Boolean),
+      ),
+    );
+    expect(unik.size).toBeGreaterThanOrEqual(12);
+  });
+
+  test("total belanja tidak melebihi budget bila budget masuk akal", () => {
+    for (const budget of [150000, 200000, 500000]) {
+      const plan = createPlan({ ...DEFAULT_ANSWERS, budget, people: 1, pantry: [] });
+      expect(plan.ok).toBe(true);
+      if (!plan.ok) return;
+      expect(plan.total).toBeLessThanOrEqual(budget);
+    }
+  });
+});

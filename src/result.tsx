@@ -1,11 +1,24 @@
 import { useState } from "react";
-import { BASE_MEAL_BELI, ING, SLOTS, STORES, type Answers, type PlanResult } from "./planner";
+import { BASE_MEAL_BELI, ING, SLOTS, STORES, type Answers, type PlannedMeal, type PlanResult } from "./planner";
 
 type Plan = Extract<PlanResult, { ok: true }>;
 type TabKey = "ringkasan" | "jadwal" | "belanja";
 
 const rp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
 const num = (n: number) => Math.round(n).toLocaleString("id-ID");
+
+/** Ringkasan bahan per porsi supaya user melihat porsi nasi & lauknya. */
+function mealIngredients(meal: PlannedMeal): string {
+  const keys = Object.keys(meal.ing);
+  const parts = keys.slice(0, 5).map(k => {
+    const ing = ING[k];
+    if (!ing) return null;
+    // "beras" tampil sebagai nasi karena itu yang dimakan user
+    const label = k === "beras" ? "nasi" : ing.label.toLowerCase();
+    return `${label} ${num(meal.ing[k]!)} ${ing.unit}`;
+  }).filter((x): x is string => x !== null);
+  return parts.join(" · ") + (keys.length > 5 ? " …" : "");
+}
 
 const TABS: { key: TabKey; label: string; icon: string }[] = [
   { key: "ringkasan", label: "Ringkasan", icon: "📊" },
@@ -78,7 +91,10 @@ function Schedule({ plan, answers }: { plan: Plan; answers: Answers }) {
             return (
               <div className="meal-row" key={slot.key}>
                 <span className="meal-slot">{slot.label}</span>
-                <span className="meal-name">{meal ? meal.name : "—"}</span>
+                <span className="meal-body">
+                  <span className="meal-name">{meal ? meal.name : "—"}</span>
+                  {meal && <span className="meal-ing">{mealIngredients(meal)}</span>}
+                </span>
               </div>
             );
           })}

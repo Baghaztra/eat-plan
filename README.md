@@ -33,8 +33,11 @@ Dibangun dengan **Bun + React 19 + TypeScript**, tanpa dependensi tambahan sama 
 ## Fitur
 
 - **Wizard 6 langkah**, bukan satu halaman panjang — progres terlihat, bisa mundur tanpa kehilangan jawaban, validasi muncul di langkah yang bermasalah.
-- **Input tap-tap**: preset durasi/orang/kalori/budget, chip suka-tidak suka, kartu checkbox besar, dan kotak cari untuk 25 bahan di dapur. Teks hanya tersedia sebagai pilihan tambahan bila daftar chip tidak mencukupi.
-- **Algoritma budget**: bila total belanja melebihi budget, plan dibuat ulang otomatis dengan bobot biaya yang lebih berat (maksimum 6 percobaan).
+- **Input tap-tap**: preset durasi/orang/kalori/budget, chip suka-tidak suka, kartu checkbox besar, dan kotak cari untuk 42 bahan di dapur. Teks hanya tersedia sebagai pilihan tambahan bila daftar chip tidak mencukupi.
+- **Algoritma budget**: biaya dinilai terhadap laju harian (budget ÷ durasi ÷ orang) — budget longgar justru mendorong menu berkualitas, dan bila total melebihi budget plan dibuat ulang otomatis dengan bobot biaya yang lebih berat (maksimum 6 percobaan).
+- **Jaminan kalori**: seleksi memantau kemajuan kalori sepanjang hari, dan hari yang bocor diperbaiki dengan kombinasi resep terbaik yang masih muat anggaran.
+- **Nasi wajib di siang & malam**: resep tanpa beras hanya boleh jadi sarapan, dan tab Jadwal menampilkan bahan/porsi tiap menu.
+- **Menu variatif**: resep yang paling lama tidak dipakai diprioritaskan, tidak ada lagi pola siklus 3 hari yang berulang.
 - **Peringatan otomatis**: resep tidak cocok, kalori di luar target, budget kelebihan.
 - **Daftar belanja per toko** dengan subtotal, plus catatan bahan dari stok rumah.
 - **Responsif**: layout mobile-first, tombol navigasi menempel di bawah layar, area ketuk minimal 48px, input 16px (mencegah zoom otomatis di iOS), dan tetap nyaman di desktop (grid dua kolom).
@@ -168,6 +171,10 @@ Cakupan saat ini (`src/planner.test.ts`):
 - `createPlan` menghasilkan rencana sebanyak durasi yang diminta, dengan total biaya dan daftar toko yang valid.
 - Bahan yang ditandai ada di rumah **tidak** masuk daftar belanja.
 - `validateStep` menolak input tidak valid (toko kosong, hari 0, kalori terbalik, budget 0) dan menerima input default.
+- Setiap hari memenuhi kalori minimum selama budget mencukupi (regresi: dulu sering kurang padahal budget masih ada).
+- Siang & malam selalu menyajikan nasi, di semua kombinasi alat masak.
+- Menu 7 hari bervariasi — tidak berputar dalam siklus 3 hari.
+- Total belanja tidak melebihi budget pada skenario yang wajar.
 
 ---
 
@@ -182,4 +189,4 @@ Semua angka ada di `src/planner.ts`:
 - **Pembanding hemat** → `BASE_MEAL_BELI` (biaya makan jadi per porsi).
 - **Bahan bawaan yang dianggap sudah ada** → `DEFAULT_ANSWERS.pantry`.
 
-> ⚠️ Harga dan kalori masih **angka perkiraan** untuk PoC. Ganti dengan data asli sebelum dipakai sungguhan. Skor pemilihan resep juga memakai `Math.random()` kecil (±0.3) supaya variasi menunya tidak selalu sama.
+> ⚠️ Harga dan kalori masih **angka perkiraan** untuk PoC. Ganti dengan data asli sebelum dipakai sungguhan. Skor pemilihan resep juga memakai `Math.random()` kecil (±0,5) dan bonus rotasi resep supaya variasi menunya tidak selalu sama.
